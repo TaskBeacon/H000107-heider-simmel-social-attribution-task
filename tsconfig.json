@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "psyflow-web": ["../psyflow-web/src/index.ts"]
+    },
+    "typeRoots": ["../psyflow-web/node_modules/@types"]
+  },
+  "include": ["main.ts", "src/**/*.ts"]
+}

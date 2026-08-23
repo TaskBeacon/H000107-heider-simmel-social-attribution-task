@@ -1,0 +1,19 @@
+name: Notify psyflow-web
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch HTML task update
+        env:
+          GH_TOKEN: ${{ secrets.TASKBEACON_REPO_DISPATCH_TOKEN }}
+        run: |
+          gh api --method POST repos/TaskBeacon/psyflow-web/dispatches \
+            -f event_type=html-task-updated \
+            -f 'client_payload[repository]=${{ github.repository }}' \
+            -f 'client_payload[ref]=${{ github.ref_name }}' \
+            -f 'client_payload[sha]=${{ github.sha }}'
