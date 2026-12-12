@@ -71,11 +71,9 @@ export function runTrial(
     playback_index: 1,
     motion_family: plan.motion_family
   });
-  first.captureResponse({
-    keys: [],
+  first.show({
     duration: animationDuration,
-    onset_trigger: triggers[`${plan.motion_family}_animation_onset`],
-    terminate_on_response: false
+    onset_trigger: triggers[`${plan.motion_family}_animation_onset`]
   }).to_dict();
 
   const replayDuration = Number(settings.replay_interval_s);
@@ -88,11 +86,9 @@ export function runTrial(
     playback_index: 2,
     motion_family: plan.motion_family
   });
-  second.captureResponse({
-    keys: [],
+  second.show({
     duration: animationDuration,
-    onset_trigger: triggers.animation_replay_onset,
-    terminate_on_response: false
+    onset_trigger: triggers.animation_replay_onset
   }).to_dict();
 
   const submitKey = String(settings.submit_key);
@@ -160,18 +156,18 @@ export function runTrial(
     const narrativeText = typeof narrativeState.response_text === "string"
       ? narrativeState.response_text.trim()
       : "";
-    const narrativeKey = typeof narrativeState.response === "string" ? narrativeState.response : "";
-    const judgmentKey = typeof judgmentState.response === "string" ? judgmentState.response : "";
+    const narrativeKey = !narrativeState.timeout_triggered && typeof narrativeState.response === "string" ? narrativeState.response : "";
+    const judgmentKey = !judgmentState.timeout_triggered && typeof judgmentState.response === "string" ? judgmentState.response : "";
     const judgmentCorrect = judgmentKey ? judgmentKey === plan.correct_key : null;
     const values: Record<string, unknown> = {
       narrative_text: narrativeText,
       narrative_word_count: countNarrativeWords(narrativeText),
-      narrative_character_count: narrativeText.length,
+      narrative_character_count: Array.from(narrativeText).length,
       narrative_submit_key: narrativeKey,
-      narrative_rt: typeof narrativeState.rt === "number" ? narrativeState.rt : null,
+      narrative_rt: narrativeKey && typeof narrativeState.rt === "number" ? narrativeState.rt : null,
       narrative_timeout: narrativeState.timeout_triggered === true || !narrativeKey,
       judgment_key: judgmentKey,
-      judgment_rt: typeof judgmentState.rt === "number" ? judgmentState.rt : null,
+      judgment_rt: judgmentKey && typeof judgmentState.rt === "number" ? judgmentState.rt : null,
       judgment_correct: judgmentCorrect,
       judgment_timeout: judgmentState.timeout_triggered === true || !judgmentKey,
       outcome: typeof judgmentCorrect === "boolean" ? Number(judgmentCorrect) : null

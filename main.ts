@@ -96,7 +96,18 @@ function waitScreen(
   return trial.build();
 }
 
-function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[] {
+export function buildTrials(
+  subject: Record<string, string | number>,
+  base: SettingsView,
+  stimBank: StimBank
+): CompiledTrial[] {
+  const demo = subject.preview_mode === "demo";
+  const subjectId = subject.subject_id ?? (demo ? "demo" : "");
+  if (!String(subjectId).trim()) throw new Error("Missing subject_id");
+  const settings = TaskSettings.from_dict({
+    ...base, ...(demo ? base.demo_settings as object : {}), block_seed: [null]
+  });
+  settings.add_subinfo({ subject_id: demo ? `demo-${subjectId}` : subjectId });
   reset_trial_counter();
   const triggers = triggerMap(settings);
   const trials: CompiledTrial[] = [
@@ -112,6 +123,10 @@ function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[
     n_trials: Number(settings.trial_per_block)
   }).generate_conditions({ weights: settings.resolve_condition_weights() });
 
+  const expected = demo ? 3 : 6;
+  if (block.conditions.length !== expected || new Set(block.conditions).size !== expected) {
+    throw new Error(`Expected ${expected} unique clips`);
+  }
   block.conditions.forEach((condition, trialIndex) => {
     const trial = new TrialBuilder({
       trial_id: next_trial_id(),
@@ -119,6 +134,10 @@ function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[
       trial_index: trialIndex,
       condition
     });
+    trial.setTrialState("subject_id", subjectId);
+    trial.setTrialState("run_mode", demo ? "demo" : "human");
+    trial.setTrialState("synthetic_fixture", demo);
+    trial.setTrialState("schedule_seed", block.seed);
     runTrial(trial, condition, { settings, stimBank, block_id: blockId, block_idx: 0 });
     trials.push(trial.build());
   });
@@ -157,12 +176,12 @@ export async function main(root: HTMLElement): Promise<void> {
   await mountTaskApp({
     root,
     task_id: TASK_ID,
-    task_name: "Heider–Simmel Social Attribution Task",
-    task_description: "T000107 的网页伴生版本：观看两遍原创几何运动动画，先写开放叙述，再判断社会、机械或随机运动。",
+    task_name: "几何图形运动描述任务",
+    task_description: "每段无声动画播放两遍。请先自由描述发生了什么，然后完成一道判断题。",
     settings,
     subInfo: new SubInfo(parsed.subform_config),
     stimBank,
-    buildTrials: () => buildTrials(settings, stimBank)
+    buildTrials: (subject) => buildTrials(subject, settings, stimBank)
   });
 }
 

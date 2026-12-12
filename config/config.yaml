@@ -42,6 +42,17 @@ task:
   trials_per_block: 6
   conditions: [social_helping, social_chasing, mechanical_bounce, mechanical_conveyor, random_drift_a, random_drift_b]
   condition_weights: null
+  demo_settings:
+    total_trials: 3
+    trial_per_block: 3
+    trials_per_block: 3
+    conditions: [social_helping, mechanical_bounce, random_drift_a]
+    fixation_duration_s: 0.15
+    animation_duration_s: 1
+    replay_interval_s: 0.15
+    narrative_response_window_s: 15
+    judgment_response_window_s: 8
+    iti_duration_s: 0.15
   continue_key: space
   submit_key: return
   judgment_keys: ["1", "2", "3"]
@@ -97,7 +108,7 @@ stimuli:
   narrative_prompt:
     type: text
     font: SimHei
-    text: 请描述这段动画中发生了什么。尽量写出图形之间的行为、关系或完整过程。
+    text: 请用自己的话描述这段动画中发生了什么，尽量写出完整过程。
     color: "#1F2933"
     height: 30
     pos: [0, 245]
